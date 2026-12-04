@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Editor</title>
+	<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="toolbar" role="toolbar" aria-label="Formato de texto">
+
+        <select id="font-family" aria-label="Tipo de letra">
+            <option value="sans-serif">Sans Serif</option>
+            <option value="serif">Serif</option>
+            <option value="Monospace">Monospace</option>
+        </select>
+
+        <select id="font-size" aria-label="Tamaño de letra">
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+        </select>
+        <button type="button" data-cmd="bold"><strong>N</strong></button>
+        <button type="button" data-cmd="italic"><em>K</em></button>
+        <button type="button" data-cmd="underline"><u>S</u></button>
+
+        <label class="color-control">
+            Color
+            <input type="color" id="text-color" value="#171717" aria-label="Color de texto"/>
+        </label>
+    </div>
+
+    <main class="sheet-wrap">
+        <div id="editor" class="sheet" contenteditable="true"></div>
+    </main>
+
+    <script src="js/editor.js"></script>
+</body>
+</html>
