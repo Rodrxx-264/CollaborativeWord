@@ -1,0 +1,80 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #F7F0E4;
+    color: #171717;
+}
+
+.toolbar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: #ffffff;
+    border-bottom: 1px solid #e5e5e7;
+}
+
+.toolbar select, .toolbar button {
+    padding: 6px 10px;
+    border: 2px solid #d4d4d8;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #171717;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.toolbar select:hover, .toolbar button:hover {
+    background: #f4f4f5;
+}
+
+.color-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: #52525b;
+}
+
+.color-control input[type="color"] {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.sheet-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 28px 14px 48px;
+}
+
+.sheet {
+    width: 100%;
+    max-width: 760px;
+    min-height: 75vh;
+    padding: 40px 48px;
+    background: #ffffff;
+    border: 1px solid #e5e5e7;
+    border-radius: 12px;
+    line-height: 1.65;
+    font-size: 1rem;
+}
+
+.sheet:focus {
+    outline: none;
+}
+
+@media (max-width: 600px) {
+    .sheet {
+        padding: 24px 18px;
+    }
+}
