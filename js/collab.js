@@ -46,6 +46,11 @@ const SUPABASE_READY = Boolean(window.supabase && SUPABASE_URL && SUPABASE_ANON_
     return next;
   }
 
+  window.addEventListener("profile-updated", (event) => {
+    profile = { ...profile, ...event.detail, initial: (event.detail.name || profile.name || "?")[0].toUpperCase() };
+    if (channel) channel.track({ id: clientId, name: profile.name, initial: profile.initial, color: profile.color, picture: profile.picture || "", typing: false });
+  });
+
   function setStatus(message, state = "") { status.textContent = message; status.dataset.state = state; }
   function setBusy(value) { createButton.disabled = value; joinButton.disabled = value; }
   function validPin(pin) { return /^[A-Z0-9]{10}$/.test(pin); }
@@ -115,7 +120,7 @@ const SUPABASE_READY = Boolean(window.supabase && SUPABASE_URL && SUPABASE_ANON_
       channel.subscribe(async (state) => {
         if (state === "SUBSCRIBED") {
           window.clearTimeout(timeout);
-          await channel.track({ id: clientId, name: profile.name, initial: profile.initial, color: profile.color, typing: false });
+      await channel.track({ id: clientId, name: profile.name, initial: profile.initial, color: profile.color, picture: profile.picture || "", typing: false });
           renderPresence();
           resolve();
         } else if (state === "CHANNEL_ERROR" || state === "TIMED_OUT") {
@@ -131,7 +136,7 @@ const SUPABASE_READY = Boolean(window.supabase && SUPABASE_URL && SUPABASE_ANON_
     const state = channel.presenceState();
     participants = Object.values(state).flat().map((entry) => entry).filter((entry) => entry.name);
     const visible = participants.slice(0, 4);
-    presenceUsers.innerHTML = visible.map((user) => `<span class="presence-chip" title="${escapeHtml(user.name)}"><i style="background:${user.color}">${escapeHtml(user.initial || user.name[0])}</i>${escapeHtml(user.name)}</span>`).join("");
+    presenceUsers.innerHTML = visible.map((user) => `<span class="presence-chip" title="${escapeHtml(user.name)}"><i style="background-color:${user.color};${user.picture ? `background-image:url('${escapeHtml(user.picture)}')` : ""}">${user.picture ? "" : escapeHtml(user.initial || user.name[0])}</i>${escapeHtml(user.name)}</span>`).join("");
     if (participants.length > 4) {
       const overflow = document.createElement("button"); overflow.className = "presence-more"; overflow.textContent = `+${participants.length - 4}`; overflow.title = participants.slice(4).map((user) => user.name).join(", ");
       presenceUsers.appendChild(overflow);
@@ -147,7 +152,7 @@ const SUPABASE_READY = Boolean(window.supabase && SUPABASE_URL && SUPABASE_ANON_
     saveTimer = window.setTimeout(async () => { await supabaseClient.from("documents").update({ content: editor.innerHTML, updated_at: new Date().toISOString() }).eq("pin", roomPin); }, 500);
   }
   function broadcastContent() { if (channel) channel.send({ type: "broadcast", event: "doc-update", payload: { sender: clientId, content: editor.innerHTML } }); }
-  function updateTyping(value) { if (channel) channel.track({ id: clientId, name: profile.name, initial: profile.initial, color: profile.color, typing: value }); }
+  function updateTyping(value) { if (channel) channel.track({ id: clientId, name: profile.name, initial: profile.initial, color: profile.color, picture: profile.picture || "", typing: value }); }
 
   editor.addEventListener("input", () => { if (roomPin && !applyingRemote) { broadcastContent(); persistContent(); updateTyping(true); window.clearTimeout(typingTimer); typingTimer = window.setTimeout(() => updateTyping(false), 1200); } });
   editor.addEventListener("blur", () => updateTyping(false));

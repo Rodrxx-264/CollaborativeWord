@@ -5,5 +5,6 @@ module.exports = (request, response) => {
   response.status(200).json({
     supabaseUrl: process.env.SUPABASE_URL || "",
     supabaseAnonKey: process.env.SUPABASE_ANON_KEY || "",
+    googleClientId: process.env.GOOGLE_CLIENT_ID || "",
   });
 };

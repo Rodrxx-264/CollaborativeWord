@@ -23,6 +23,7 @@
         <input id="welcome-pin" maxlength="10" inputmode="text" placeholder="10 caracteres alfanuméricos">
         <p class="welcome-error" id="welcome-error" role="alert"></p>
         <div class="welcome-actions">
+          <button type="button" class="google-button" id="google-sign-in">Continuar con Google</button>
           <button type="submit" class="welcome-primary" data-intent="create">Crear nuevo documento</button>
           <button type="submit" class="welcome-secondary" data-intent="join">Unirse con PIN</button>
         </div>
@@ -30,6 +31,8 @@
     </section>
     <a class="github-credit" href="https://github.com/Rodrxx-264" target="_blank" rel="noreferrer">Proyecto de Rodrx · GitHub</a>
   </main>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script type="module" src="js/auth-drive.js"></script>
   <script>
     (() => {
       const form = document.getElementById('welcome-form');

@@ -18,6 +18,8 @@ input:focus { outline: 2px solid #c9defc; border-color: #6da4ed; }
 .welcome-actions { display: grid; gap: 9px; margin-top: 6px; }
 button { min-height: 44px; border-radius: 12px; font: inherit; font-weight: 700; cursor: pointer; }
 .welcome-primary { border: 1px solid #1765cc; background: #1a73e8; color: #fff; }
+.google-button { border: 1px solid #d5deea; background: #fff; color: #26364d; }
+.google-button:hover { background: #f3f6fa; }
 .welcome-primary:hover { background: #1765cc; }
 .welcome-secondary { border: 1px solid #d5deea; background: #fff; color: #24436e; }
 .welcome-secondary:hover { background: #f3f6fa; }

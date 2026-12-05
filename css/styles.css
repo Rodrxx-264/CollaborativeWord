@@ -276,6 +276,13 @@ body {
     align-items: center;
     gap: 8px;
 }
+.profile-menu { position: relative; order: -1; }
+.profile-button { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.profile-avatar { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; background-color: #6375d8; background-position: center; background-size: cover; color: white; font-weight: 700; }
+.profile-dropdown { position: absolute; top: calc(100% + 8px); right: 0; z-index: 80; display: grid; gap: 8px; min-width: 220px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: white; box-shadow: 0 12px 28px rgba(24,34,49,.15); }
+.profile-dropdown small { color: var(--muted); }
+.profile-dropdown button { padding: 8px 10px; border: 0; border-radius: 9px; background: transparent; text-align: left; cursor: pointer; }
+.profile-dropdown button:hover { background: #edf2f8; }
 
 .collab-trigger {
     display: inline-flex;

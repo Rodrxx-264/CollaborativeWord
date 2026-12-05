@@ -22,6 +22,17 @@
         </div>
 
         <div class="header-actions">
+        <div class="profile-menu" id="profile-menu">
+            <button type="button" class="profile-button" id="profile-button" aria-expanded="false" aria-label="Perfil">
+                <span class="profile-avatar" id="profile-avatar">?</span>
+            </button>
+            <div class="profile-dropdown" id="profile-dropdown" hidden>
+                <strong id="profile-name">Invitado</strong><small id="profile-email"></small>
+                <button type="button" id="drive-save">Guardar en Google Drive</button>
+                <button type="button" id="drive-open">Mis documentos de Drive</button>
+                <button type="button" id="google-sign-out">Cerrar sesión</button>
+            </div>
+        </div>
         <div class="file-menu" id="file-menu">
             <button type="button" class="file-menu-trigger" id="file-menu-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="file-menu-dropdown">
                 <svg class="file-menu-icon" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M64 480H448c35.3 0 64-28.7 64-64V160c0-35.3-28.7-64-64-64H288c-10.1 0-19.6-4.7-25.6-12.8L243.2 57.6C231.1 41.5 212.1 32 192 32H64C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64z"/></svg>
@@ -305,6 +316,8 @@
     <script src="js/file-menu.js"></script>
     <script src="js/menu-bar.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script type="module" src="js/auth-drive.js"></script>
     <script type="module" src="js/collab.js"></script>
 </body>
 </html>

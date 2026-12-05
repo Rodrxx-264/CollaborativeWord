@@ -22,6 +22,7 @@ const server = http.createServer((request, response) => {
     response.end(JSON.stringify({
       supabaseUrl: process.env.SUPABASE_URL || "",
       supabaseAnonKey: process.env.SUPABASE_ANON_KEY || "",
+      googleClientId: process.env.GOOGLE_CLIENT_ID || "",
     }));
     return;
   }
