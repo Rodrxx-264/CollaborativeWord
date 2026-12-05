@@ -4,34 +4,39 @@
 
 body {
     margin: 0;
-    background: #F7F0E4;
+    background: #f8fafd;
     color: #171717;
 }
 
+.main-menu {
+    padding: 20px;
+}
 .toolbar {
-    position: sticky;
     top: 0;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 10px 14px;
-    background: #ffffff;
-    border-bottom: 1px solid #e5e5e7;
+    gap: 10px;
+    padding: 5px 20px;
+    background: #DDE6F0;
+    border-radius: 100px;
 }
 
 .toolbar select, .toolbar button {
     padding: 6px 10px;
-    border: 2px solid #d4d4d8;
-    border-radius: 7px;
     background: #ffffff;
     color: #171717;
     font-size: 0.9rem;
     cursor: pointer;
+    transition: 0.3s;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    border: none;
 }
 
 .toolbar select:hover, .toolbar button:hover {
-    background: #f4f4f5;
+    border-radius: 20px;
+    background: #C7D0D6;
+    transition: 0.3s;
 }
 
 .color-control {
@@ -60,13 +65,14 @@ body {
 .sheet {
     width: 100%;
     max-width: 760px;
-    min-height: 75vh;
+    min-height: 100vh;
     padding: 40px 48px;
-    background: #ffffff;
-    border: 1px solid #e5e5e7;
-    border-radius: 12px;
+    background: white;
+    border: 1px solid #919191;
+    border-radius: 8px;
     line-height: 1.65;
     font-size: 1rem;
+    box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.20);
 }
 
 .sheet:focus {
