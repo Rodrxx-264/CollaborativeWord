@@ -1,43 +1,310 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Editor</title>
+	<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
 	<link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-    <div class="main-menu" role="main-menu" aria-label="Menu principal">
+    <header class="main-menu" aria-label="Menu principal">
+        <div class="brand">
+            <img src="assets/logo.svg" alt="Collaborative Word" class="brand-logo">
+            <div class="doc-title">
+                <span class="doc-title-label">Collaborative Word</span>
+                <button type="button" class="doc-title-button" id="doc-title-button" title="Haz clic para cambiar el nombre">
+                    <span id="doc-title-text">Documento sin título</span>
+                    <svg class="doc-title-icon" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M362.7 19.3L314.3 67.7 444.3 197.7l48.4-48.4c25-25 25-65.5 0-90.5L453.3 19.3c-25-25-65.5-25-90.5 0zm-71 71L58.6 323.5c-10.4 10.4-18 23.3-22.2 37.4L1 481.2C-1.5 489.7 .8 498.8 7 505s15.3 8.5 23.7 6.1l120.3-35.4c14.1-4.2 27-11.8 37.4-22.2L421.7 220.3 291.7 90.3z"/></svg>
+                </button>
+                <input type="text" class="doc-title-input" id="doc-title-input" maxlength="80" aria-label="Nombre del documento" hidden>
+            </div>
+        </div>
 
-    </div>
+        <div class="header-actions">
+        <div class="file-menu" id="file-menu">
+            <button type="button" class="file-menu-trigger" id="file-menu-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="file-menu-dropdown">
+                <svg class="file-menu-icon" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M64 480H448c35.3 0 64-28.7 64-64V160c0-35.3-28.7-64-64-64H288c-10.1 0-19.6-4.7-25.6-12.8L243.2 57.6C231.1 41.5 212.1 32 192 32H64C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64z"/></svg>
+                Archivo
+                <svg class="file-menu-chevron" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg>
+            </button>
+
+            <div class="file-menu-dropdown" id="file-menu-dropdown" role="menu" aria-label="Archivo" hidden>
+                <button type="button" class="file-menu-item" role="menuitem" data-action="markdown">
+                    <span class="file-menu-item-title">Guardar como Markdown</span>
+                    <span class="file-menu-hint">.md</span>
+                </button>
+                <button type="button" class="file-menu-item" role="menuitem" data-action="pdf">
+                    <span class="file-menu-item-title">Guardar como PDF</span>
+                    <span class="file-menu-hint">.pdf</span>
+                </button>
+                <button type="button" class="file-menu-item" role="menuitem" data-action="docx">
+                    <span class="file-menu-item-title">Guardar como Word</span>
+                    <span class="file-menu-hint">.docx</span>
+                </button>
+
+                <div class="file-menu-separator" role="separator"></div>
+
+                <button type="button" class="file-menu-item" role="menuitem" data-action="print">
+                    <span class="file-menu-item-title">Imprimir</span>
+                    <span class="file-menu-hint">Ctrl+P</span>
+                </button>
+            </div>
+        </div>
+
+            <button type="button" class="collab-trigger" id="collab-trigger" aria-haspopup="dialog" aria-controls="collab-overlay">Colaborar</button>
+        </div>
+    </header>
+
+    <section class="presence-bar" id="presence-bar" aria-label="Participantes de la sala" hidden>
+        <div class="presence-room"><span class="presence-label">PIN</span><strong id="presence-pin">—</strong><button type="button" id="presence-copy-pin" title="Copiar PIN">Copiar</button></div>
+        <div class="presence-users" id="presence-users" aria-live="polite"></div>
+        <span class="presence-typing" id="presence-typing"></span>
+    </section>
+
+    <nav class="menu-bar" aria-label="Menú del documento">
+        <div class="menu-bar-item">
+            <button type="button" class="menu-bar-trigger" aria-expanded="false">Archivo</button>
+            <div class="menu-bar-dropdown" role="menu">
+                <button type="button" data-action="markdown">Guardar como Markdown</button>
+                <button type="button" data-action="pdf">Guardar como PDF</button>
+                <button type="button" data-action="docx">Guardar como Word</button>
+                <button type="button" data-action="print">Imprimir</button>
+            </div>
+        </div>
+        <div class="menu-bar-item">
+            <button type="button" class="menu-bar-trigger" aria-expanded="false">Editar</button>
+            <div class="menu-bar-dropdown" role="menu">
+                <button type="button" data-edit="copy">Copiar <span>Ctrl+C</span></button>
+                <button type="button" data-edit="paste">Pegar <span>Ctrl+V</span></button>
+                <button type="button" data-edit="pastePlain">Pegar sin formato</button>
+                <button type="button" data-edit="selectAll">Seleccionar todo <span>Ctrl+A</span></button>
+            </div>
+        </div>
+        <div class="menu-bar-item">
+            <button type="button" class="menu-bar-trigger" aria-expanded="false">Insertar</button>
+            <div class="menu-bar-dropdown" role="menu">
+                <button type="button" data-insert="image">Imagen…</button>
+                <input type="file" id="image-file-input" accept="image/*" hidden>
+            </div>
+        </div>
+        <div class="menu-bar-item">
+            <button type="button" class="menu-bar-trigger" aria-expanded="false">Formato</button>
+            <div class="menu-bar-dropdown page-size-menu" role="menu">
+                <span class="menu-bar-label">Tamaño de hoja</span>
+                <button type="button" data-page-size="letter">Carta</button>
+                <button type="button" data-page-size="legal">Oficio</button>
+                <button type="button" data-page-size="a4">A4</button>
+                <button type="button" data-page-size="a5">A5</button>
+                <button type="button" data-page-size="executive">Ejecutivo</button>
+                <button type="button" data-page-size="tabloid">Tabloide</button>
+            </div>
+        </div>
+    </nav>
 
     <div class="toolbar" role="toolbar" aria-label="Formato de texto">
+        <div class="toolbar-group" role="group" aria-label="Fuente">
+            <div class="select-field">
+                <select id="text-type" aria-label="Tipo de texto" title="Tipo de texto">
+                    <option value="p" selected>Normal</option>
+                    <option value="h1">Título 1</option>
+                    <option value="h2">Título 2</option>
+                    <option value="h3">Título 3</option>
+                    <option value="h4">Título 4</option>
+                    <option value="h5">Título 5</option>
+                    <option value="h6">Título 6</option>
+                    <option value="h7">Título 7</option>
+                    <option value="h8">Título 8</option>
+                    <option value="h9">Título 9</option>
+                    <option value="h10">Título 10</option>
+                    <option value="subtitle">Subtítulo</option>
+                </select>
+                <svg class="select-chevron" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg>
+            </div>
 
-        <select id="font-family" aria-label="Tipo de letra">
-            <option value="sans-serif">Sans Serif</option>
-            <option value="serif">Serif</option>
-            <option value="Monospace">Monospace</option>
-        </select>
+            <div class="select-field">
+                <select id="font-family" aria-label="Tipo de letra" title="Tipo de letra">
+                    <optgroup label="Sans serif">
+                        <option value="Arial" selected>Arial</option>
+                        <option value="Helvetica">Helvetica</option>
+                        <option value="Verdana">Verdana</option>
+                        <option value="Tahoma">Tahoma</option>
+                        <option value="Trebuchet MS">Trebuchet MS</option>
+                        <option value="Segoe UI">Segoe UI</option>
+                        <option value="Calibri">Calibri</option>
+                    </optgroup>
+                    <optgroup label="Serif">
+                        <option value="Times New Roman">Times New Roman</option>
+                        <option value="Georgia">Georgia</option>
+                        <option value="Garamond">Garamond</option>
+                        <option value="Cambria">Cambria</option>
+                        <option value="Palatino Linotype">Palatino Linotype</option>
+                        <option value="Book Antiqua">Book Antiqua</option>
+                    </optgroup>
+                    <optgroup label="Monoespaciada">
+                        <option value="Courier New">Courier New</option>
+                        <option value="Consolas">Consolas</option>
+                        <option value="Lucida Console">Lucida Console</option>
+                        <option value="Monaco">Monaco</option>
+                    </optgroup>
+                    <optgroup label="Decorativa">
+                        <option value="Impact">Impact</option>
+                        <option value="Comic Sans MS">Comic Sans MS</option>
+                        <option value="Brush Script MT">Brush Script MT</option>
+                    </optgroup>
+                </select>
+                <svg class="select-chevron" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg>
+            </div>
 
-        <select id="font-size" aria-label="Tamaño de letra">
-            <option value="3">3</option>
-            <option value="4">4</option>
-            <option value="5">5</option>
-        </select>
-        <button type="button" data-cmd="bold"><strong>N</strong></button>
-        <button type="button" data-cmd="italic"><em>K</em></button>
-        <button type="button" data-cmd="underline"><u>S</u></button>
+            <div class="font-size-control">
+                <button type="button" class="size-step" id="font-size-decrease" title="Reducir 1 px" aria-label="Reducir tamaño de letra">−</button>
+                <input type="number" class="font-size-input" id="font-size" value="16" min="8" max="96" step="1" inputmode="numeric" aria-label="Tamaño de letra" title="Tamaño de letra en píxeles">
+                <button type="button" class="size-step" id="font-size-increase" title="Aumentar 1 px" aria-label="Aumentar tamaño de letra">+</button>
+            </div>
 
-        <label class="color-control">
-            Color
-            <input type="color" id="text-color" value="#171717" aria-label="Color de texto"/>
-        </label>
+            <div class="select-field line-height-field">
+                <span class="line-height-icon" aria-hidden="true">↕</span>
+                <select id="line-height" aria-label="Interlineado" title="Interlineado">
+                    <option value="1">1.0</option>
+                    <option value="1.15">1.15</option>
+                    <option value="1.5">1.5</option>
+                    <option value="1.65" selected>1.65</option>
+                    <option value="2">2.0</option>
+                </select>
+                <svg class="select-chevron" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg>
+            </div>
+        </div>
+
+        <div class="toolbar-group" role="group" aria-label="Énfasis">
+            <button type="button" class="tool-btn" data-cmd="bold" title="Negrita (Ctrl+B)" aria-label="Negrita" aria-pressed="false">
+                <svg viewBox="0 0 384 512" aria-hidden="true" focusable="false"><path d="M0 64C0 46.3 14.3 32 32 32l48 0 16 0 128 0c70.7 0 128 57.3 128 128c0 31.3-11.3 60.1-30 82.3c37.1 22.4 62 63.1 62 109.7c0 70.7-57.3 128-128 128L96 480l-16 0-48 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l16 0 0-160L48 96 32 96C14.3 96 0 81.7 0 64zM224 224c35.3 0 64-28.7 64-64s-28.7-64-64-64L112 96l0 128 112 0zM112 288l0 128 144 0c35.3 0 64-28.7 64-64s-28.7-64-64-64l-32 0-112 0z"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-cmd="italic" title="Cursiva (Ctrl+I)" aria-label="Cursiva" aria-pressed="false">
+                <svg viewBox="0 0 384 512" aria-hidden="true" focusable="false"><path d="M128 64c0-17.7 14.3-32 32-32l192 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-58.7 0L160 416l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 480c-17.7 0-32-14.3-32-32s14.3-32 32-32l58.7 0L224 96l-64 0c-17.7 0-32-14.3-32-32z"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-cmd="underline" title="Subrayado (Ctrl+U)" aria-label="Subrayado" aria-pressed="false">
+                <svg viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M16 64c0-17.7 14.3-32 32-32l96 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-16 0 0 128c0 53 43 96 96 96s96-43 96-96l0-128-16 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l96 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-16 0 0 128c0 88.4-71.6 160-160 160s-160-71.6-160-160L64 96 48 96C30.3 96 16 81.7 16 64zM0 448c0-17.7 14.3-32 32-32l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 480c-17.7 0-32-14.3-32-32z"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-cmd="strikeThrough" title="Tachado" aria-label="Tachado" aria-pressed="false">
+                <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M161.3 144c3.2-17.2 14-30.1 33.7-38.6c21.1-9 51.8-12.3 88.6-6.5c11.9 1.9 48.8 9.1 60.1 12c17.1 4.5 34.6-5.6 39.2-22.7s-5.6-34.6-22.7-39.2c-14.3-3.8-53.6-11.4-66.6-13.4c-44.7-7-88.3-4.2-123.7 10.9c-36.5 15.6-64.4 44.8-71.8 87.3c-.1 .6-.2 1.1-.2 1.7c-2.8 23.9 .5 45.6 10.1 64.6c4.5 9 10.2 16.9 16.7 23.9L32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l448 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-209.9 0-.4-.1-1.1-.3c-36-10.8-65.2-19.6-85.2-33.1c-9.3-6.3-15-12.6-18.2-19.1c-3.1-6.1-5.2-14.6-3.8-27.4zM348.9 337.2c2.7 6.5 4.4 15.8 1.9 30.1c-3 17.6-13.8 30.8-33.9 39.4c-21.1 9-51.7 12.3-88.5 6.5c-18-2.9-49.1-13.5-74.4-22.1c-5.6-1.9-11-3.7-15.9-5.4c-16.8-5.6-34.9 3.5-40.5 20.3s3.5 34.9 20.3 40.5c3.6 1.2 7.9 2.7 12.7 4.3c0 0 0 0 0 0s0 0 0 0c24.9 8.5 63.6 21.7 87.6 25.6c0 0 0 0 0 0l.2 0c44.7 7 88.3 4.2 123.7-10.9c36.5-15.6 64.4-44.8 71.8-87.3c3.6-21 2.7-40.4-3.1-58.1l-75.7 0c7 5.6 11.4 11.2 13.9 17.2z"/></svg>
+            </button>
+
+            <label class="color-control" title="Color de texto">
+                <svg class="color-icon" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M254 52.8C249.3 40.3 237.3 32 224 32s-25.3 8.3-30 20.8L57.8 416 32 416c-17.7 0-32 14.3-32 32s14.3 32 32 32l96 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-1.8 0 18-48 159.6 0 18 48-1.8 0c-17.7 0-32 14.3-32 32s14.3 32 32 32l96 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-25.8 0L254 52.8zM279.8 304l-111.6 0L224 155.1 279.8 304z"/></svg>
+                <span id="text-color-bar" class="color-bar" style="background:#171717"></span>
+                <input type="color" id="text-color" value="#171717" aria-label="Color de texto"/>
+            </label>
+
+            <label class="color-control" title="Color de resaltado">
+                <svg class="color-icon" viewBox="0 0 576 512" aria-hidden="true" focusable="false"><path d="M315 315l158.4-215L444.1 70.6 229 229 315 315zm-187 5s0 0 0 0l0-71.7c0-15.3 7.2-29.6 19.5-38.6L420.6 8.4C428 2.9 437 0 446.2 0c11.4 0 22.4 4.5 30.5 12.6l54.8 54.8c8.1 8.1 12.6 19 12.6 30.5c0 9.2-2.9 18.2-8.4 25.6L334.4 396.5c-9 12.3-23.4 19.5-38.6 19.5L224 416l-25.4 25.4c-12.5 12.5-32.8 12.5-45.3 0l-50.7-50.7c-12.5-12.5-12.5-32.8 0-45.3L128 320zM7 466.3l63-63 70.6 70.6-31 31c-4.5 4.5-10.6 7-17 7L24 512c-13.3 0-24-10.7-24-24l0-4.7c0-6.4 2.5-12.5 7-17z"/></svg>
+                <span id="highlight-color-bar" class="color-bar" style="background:#fef08a"></span>
+                <input type="color" id="highlight-color" value="#fef08a" aria-label="Color de resaltado"/>
+            </label>
+        </div>
+
+        <div class="toolbar-group" role="group" aria-label="Párrafo">
+            <button type="button" class="tool-btn" data-cmd="justifyLeft" title="Alinear a la izquierda" aria-label="Alinear a la izquierda" aria-pressed="false">
+                <svg viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M288 64c0 17.7-14.3 32-32 32L32 96C14.3 96 0 81.7 0 64S14.3 32 32 32l224 0c17.7 0 32 14.3 32 32zm0 256c0 17.7-14.3 32-32 32L32 352c-17.7 0-32-14.3-32-32s14.3-32 32-32l224 0c17.7 0 32 14.3 32 32zM0 192c0-17.7 14.3-32 32-32l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 224c-17.7 0-32-14.3-32-32zM448 448c0 17.7-14.3 32-32 32L32 480c-17.7 0-32-14.3-32-32s14.3-32 32-32l384 0c17.7 0 32 14.3 32 32z"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-cmd="justifyCenter" title="Centrar" aria-label="Centrar" aria-pressed="false">
+                <svg viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M352 64c0-17.7-14.3-32-32-32L128 32c-17.7 0-32 14.3-32 32s14.3 32 32 32l192 0c17.7 0 32-14.3 32-32zm96 128c0-17.7-14.3-32-32-32L32 160c-17.7 0-32 14.3-32 32s14.3 32 32 32l384 0c17.7 0 32-14.3 32-32zM0 448c0 17.7 14.3 32 32 32l384 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L32 416c-17.7 0-32 14.3-32 32zM352 320c0-17.7-14.3-32-32-32l-192 0c-17.7 0-32 14.3-32 32s14.3 32 32 32l192 0c17.7 0 32-14.3 32-32z"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-cmd="justifyRight" title="Alinear a la derecha" aria-label="Alinear a la derecha" aria-pressed="false">
+                <svg viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M448 64c0 17.7-14.3 32-32 32L192 96c-17.7 0-32-14.3-32-32s14.3-32 32-32l224 0c17.7 0 32 14.3 32 32zm0 256c0 17.7-14.3 32-32 32l-224 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l224 0c17.7 0 32 14.3 32 32zM0 192c0-17.7 14.3-32 32-32l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 224c-17.7 0-32-14.3-32-32zM448 448c0 17.7-14.3 32-32 32L32 480c-17.7 0-32-14.3-32-32s14.3-32 32-32l384 0c17.7 0 32 14.3 32 32z"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-cmd="justifyFull" title="Justificar" aria-label="Justificar" aria-pressed="false">
+                <svg viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M448 64c0-17.7-14.3-32-32-32L32 32C14.3 32 0 46.3 0 64S14.3 96 32 96l384 0c17.7 0 32-14.3 32-32zm0 256c0-17.7-14.3-32-32-32L32 288c-17.7 0-32 14.3-32 32s14.3 32 32 32l384 0c17.7 0 32-14.3 32-32zM0 192c0 17.7 14.3 32 32 32l384 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L32 160c-17.7 0-32 14.3-32 32zM448 448c0-17.7-14.3-32-32-32L32 416c-17.7 0-32 14.3-32 32s14.3 32 32 32l384 0c17.7 0 32-14.3 32-32z"/></svg>
+            </button>
+
+            <button type="button" class="tool-btn" data-cmd="insertUnorderedList" title="Lista con viñetas" aria-label="Lista con viñetas" aria-pressed="false">
+                <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M64 144a48 48 0 1 0 0-96 48 48 0 1 0 0 96zM192 64c-17.7 0-32 14.3-32 32s14.3 32 32 32l288 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L192 64zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32l288 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-288 0zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32l288 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-288 0zM64 464a48 48 0 1 0 0-96 48 48 0 1 0 0 96zm48-208a48 48 0 1 0 -96 0 48 48 0 1 0 96 0z"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-cmd="insertOrderedList" title="Lista numerada" aria-label="Lista numerada" aria-pressed="false">
+                <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M24 56c0-13.3 10.7-24 24-24l32 0c13.3 0 24 10.7 24 24l0 120 16 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-80 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l16 0 0-96-8 0C34.7 80 24 69.3 24 56zM86.7 341.2c-6.5-7.4-18.3-6.9-24 1.2L51.5 357.9c-7.7 10.8-22.7 13.3-33.5 5.6s-13.3-22.7-5.6-33.5l11.1-15.6c23.7-33.2 72.3-35.6 99.2-4.9c21.3 24.4 20.8 60.9-1.1 84.7L86.8 432l33.2 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-88 0c-9.5 0-18.2-5.6-22-14.4s-2.1-18.9 4.3-25.9l72-78c5.3-5.8 5.4-14.6 .3-20.5zM224 64l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"/></svg>
+            </button>
+        </div>
+
+        <div class="toolbar-group" role="group" aria-label="Historial">
+            <button type="button" class="tool-btn" data-cmd="undo" title="Deshacer (Ctrl+Z)" aria-label="Deshacer">
+                <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M48.5 224L40 224c-13.3 0-24-10.7-24-24L16 72c0-9.7 5.8-18.5 14.8-22.2s19.3-1.7 26.2 5.2L98.6 96.6c87.6-86.5 228.7-86.2 315.8 1c87.5 87.5 87.5 229.3 0 316.8s-229.3 87.5-316.8 0c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0c62.5 62.5 163.8 62.5 226.3 0s62.5-163.8 0-226.3c-62.2-62.2-162.7-62.5-225.3-1L185 183c6.9 6.9 8.9 17.2 5.2 26.2s-12.5 14.8-22.2 14.8L48.5 224z"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-cmd="redo" title="Rehacer (Ctrl+Y)" aria-label="Rehacer">
+                <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M463.5 224l8.5 0c13.3 0 24-10.7 24-24l0-128c0-9.7-5.8-18.5-14.8-22.2s-19.3-1.7-26.2 5.2L413.4 96.6c-87.6-86.5-228.7-86.2-315.8 1c-87.5 87.5-87.5 229.3 0 316.8s229.3 87.5 316.8 0c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0c-62.5 62.5-163.8 62.5-226.3 0s-62.5-163.8 0-226.3c62.2-62.2 162.7-62.5 225.3-1L327 183c-6.9 6.9-8.9 17.2-5.2 26.2s12.5 14.8 22.2 14.8l119.5 0z"/></svg>
+            </button>
+        </div>
+
+        <button type="button" class="tool-btn" id="toolbar-print" title="Imprimir (Ctrl+P)" aria-label="Imprimir">
+            <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M128 0C92.7 0 64 28.7 64 64l0 96 64 0 0-96 226.7 0L384 93.3l0 66.7 64 0 0-66.7c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0L128 0zM384 352l0 32 0 64-256 0 0-64 0-16 0-16 256 0zm64 32l32 0c17.7 0 32-14.3 32-32l0-96c0-35.3-28.7-64-64-64L64 192c-35.3 0-64 28.7-64 64l0 96c0 17.7 14.3 32 32 32l32 0 0 64c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-64zM432 248a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"/></svg>
+        </button>
     </div>
 
     <main class="sheet-wrap">
         <div id="editor" class="sheet" contenteditable="true"></div>
     </main>
 
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- Ventana de colaboración (solo visual por ahora) -->
+    <div class="collab-overlay" id="collab-overlay" hidden>
+        <div class="collab-dialog" id="collab-dialog" role="dialog" aria-modal="true" aria-labelledby="collab-title">
+            <button type="button" class="collab-close" id="collab-close" title="Cerrar" aria-label="Cerrar">
+                <svg viewBox="0 0 384 512" aria-hidden="true" focusable="false"><path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/></svg>
+            </button>
+
+            <div class="collab-header">
+                <span class="collab-header-icon">
+                    <svg viewBox="0 0 640 512" aria-hidden="true" focusable="false"><path d="M96 128a128 128 0 1 1 256 0A128 128 0 1 1 96 128zM0 482.3C0 383.8 79.8 304 178.3 304l91.4 0C368.2 304 448 383.8 448 482.3c0 16.4-13.3 29.7-29.7 29.7L29.7 512C13.3 512 0 498.7 0 482.3zM609.3 512l-137.8 0c5.4-9.4 8.6-20.3 8.6-32l0-8c0-60.7-27.1-115.2-69.8-151.8c2.4-.1 4.7-.2 7.1-.2l61.4 0C567.8 320 640 392.2 640 481.3c0 17-13.8 30.7-30.7 30.7zM432 256c-31 0-59-12.6-79.3-32.9C372.4 196.5 384 163.6 384 128c0-26.8-6.6-52.1-18.3-74.3C384.3 40.1 407.2 32 432 32c61.9 0 112 50.1 112 112s-50.1 112-112 112z"/></svg>
+                </span>
+                <div class="collab-header-text">
+                    <h2 class="collab-title" id="collab-title">Colaborar</h2>
+                    <p class="collab-subtitle">Comparte este documento para trabajar juntos.</p>
+                </div>
+            </div>
+
+            <div class="collab-qr">
+                <div class="collab-qr-frame">
+                    <img class="collab-qr-image" id="collab-qr-image" alt="Código QR de invitación">
+                </div>
+                <p class="collab-qr-hint">Escanea el código QR para unirte</p>
+            </div>
+
+            <div class="collab-room-actions" id="collab-room-actions">
+                <button type="button" class="collab-primary" id="collab-create">Crear sala y generar PIN aleatorio</button>
+                <div class="collab-join-row">
+                    <input type="text" id="collab-pin-input" inputmode="text" maxlength="10" placeholder="PIN opcional de 10 caracteres" aria-label="PIN de la sala">
+                    <button type="button" class="collab-secondary" id="collab-join">Unirse</button>
+                </div>
+            </div>
+
+            <div class="collab-field">
+                <span class="collab-field-label">Enlace de invitación</span>
+                <div class="collab-copy-row">
+                    <input type="text" class="collab-link" id="collab-link" readonly aria-label="Enlace de invitación">
+                    <button type="button" class="collab-copy" title="Vista previa" aria-label="Vista previa" disabled>
+                        <svg viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M208 0L332.1 0c12.7 0 24.9 5.1 33.9 14.1l67.9 67.9c9 9 14.1 21.2 14.1 33.9L448 336c0 26.5-21.5 48-48 48l-192 0c-26.5 0-48-21.5-48-48l0-288c0-26.5 21.5-48 48-48zM48 128l80 0 0 64-64 0 0 256 192 0 0-32 64 0 0 48c0 26.5-21.5 48-48 48L48 512c-26.5 0-48-21.5-48-48L0 176c0-26.5 21.5-48 48-48z"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="collab-field">
+                <span class="collab-field-label">PIN de acceso</span>
+                <div class="collab-pin-row">
+                    <span class="collab-pin" id="collab-pin">—</span>
+                    <button type="button" class="collab-copy" title="Vista previa" aria-label="Vista previa" disabled>
+                        <svg viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M208 0L332.1 0c12.7 0 24.9 5.1 33.9 14.1l67.9 67.9c9 9 14.1 21.2 14.1 33.9L448 336c0 26.5-21.5 48-48 48l-192 0c-26.5 0-48-21.5-48-48l0-288c0-26.5 21.5-48 48-48zM48 128l80 0 0 64-64 0 0 256 192 0 0-32 64 0 0 48c0 26.5-21.5 48-48 48L48 512c-26.5 0-48-21.5-48-48L0 176c0-26.5 21.5-48 48-48z"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <p class="collab-status" id="collab-status" role="status">Conectando con el servidor local…</p>
+            <p class="collab-note">Las salas y los cambios se guardan en Supabase.</p>
+        </div>
+    </div>
+
     <script src="js/editor.js"></script>
+    <script src="js/file-menu.js"></script>
+    <script src="js/menu-bar.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/collab.js"></script>
 </body>
 </html>

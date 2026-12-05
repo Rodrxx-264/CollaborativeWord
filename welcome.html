@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrar | Collaborative Docs</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/welcome.css">
+</head>
+<body>
+  <main class="welcome-page">
+    <section class="welcome-card" aria-labelledby="welcome-title">
+      <img class="welcome-logo" src="assets/logo.svg" alt="Collaborative Docs">
+      <p class="welcome-eyebrow">Collaborative Docs</p>
+      <h1 id="welcome-title">Bienvenido</h1>
+      <p class="welcome-subtitle">Escribe tu nombre para comenzar a trabajar con tu equipo.</p>
+      <form id="welcome-form" novalidate>
+        <label for="welcome-name">Tu nombre</label>
+        <input id="welcome-name" maxlength="40" autocomplete="name" placeholder="Ej. Ana García" required>
+        <label for="welcome-color">Color de avatar</label>
+        <input id="welcome-color" type="color" value="#6375d8" aria-label="Color de avatar">
+        <label for="welcome-pin">PIN de la sala <small>(solo para unirse)</small></label>
+        <input id="welcome-pin" maxlength="10" inputmode="text" placeholder="10 caracteres alfanuméricos">
+        <p class="welcome-error" id="welcome-error" role="alert"></p>
+        <div class="welcome-actions">
+          <button type="submit" class="welcome-primary" data-intent="create">Crear nuevo documento</button>
+          <button type="submit" class="welcome-secondary" data-intent="join">Unirse con PIN</button>
+        </div>
+      </form>
+    </section>
+    <a class="github-credit" href="https://github.com/Rodrxx-264" target="_blank" rel="noreferrer">Proyecto de Rodrx · GitHub</a>
+  </main>
+  <script>
+    (() => {
+      const form = document.getElementById('welcome-form');
+      const name = document.getElementById('welcome-name');
+      const pin = document.getElementById('welcome-pin');
+      const color = document.getElementById('welcome-color');
+      const error = document.getElementById('welcome-error');
+      name.value = sessionStorage.getItem('collabdocs:user-name') || '';
+      try { color.value = JSON.parse(localStorage.getItem('collabdocs:profile') || '{}').color || color.value; } catch {}
+      pin.addEventListener('input', () => { pin.value = pin.value.replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 10); });
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const userName = name.value.trim();
+        const intent = event.submitter?.dataset.intent || 'create';
+        if (!userName) { error.textContent = 'Escribe tu nombre para continuar.'; name.focus(); return; }
+        if (intent === 'join' && !/^[A-Z0-9]{10}$/.test(pin.value)) { error.textContent = 'Escribe un PIN válido de 10 caracteres.'; pin.focus(); return; }
+        sessionStorage.setItem('collabdocs:user-name', userName);
+        const previous = (() => { try { return JSON.parse(localStorage.getItem('collabdocs:profile') || '{}'); } catch { return {}; } })();
+        localStorage.setItem('collabdocs:profile', JSON.stringify({ ...previous, name: userName, color: color.value, initial: userName[0].toUpperCase() }));
+        const params = new URLSearchParams({ start: intent });
+        if (intent === 'join') params.set('pin', pin.value);
+        window.location.href = `index.html?${params.toString()}`;
+      });
+      name.focus();
+    })();
+  </script>
+</body>
+</html>
