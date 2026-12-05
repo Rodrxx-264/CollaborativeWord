@@ -699,10 +699,17 @@ body {
 /* ---------- Hoja ---------- */
 
 .sheet-wrap {
+    position: relative;
     display: flex;
     justify-content: center;
     padding: 28px 14px 48px;
 }
+
+.remote-layer { position: absolute; top: 28px; bottom: 48px; left: 50%; width: min(calc(100% - 28px), 760px); transform: translateX(-50%); pointer-events: none; z-index: 5; }
+.remote-cursor { position: absolute; width: 2px; min-height: 1.25em; background: var(--remote-color); transform: translateX(-1px); pointer-events: none; }
+.remote-label { position: absolute; top: -22px; left: 4px; padding: 3px 7px; border-radius: 8px 8px 8px 2px; background: var(--remote-color); color: #fff; font: 11px Arial, sans-serif; white-space: nowrap; box-shadow: 0 2px 7px rgba(0,0,0,.16); }
+.remote-selection { position: absolute; border-radius: 2px; background: var(--remote-color); opacity: .2; pointer-events: none; }
+.remote-cursor-avatar { width: 18px; height: 18px; margin-right: 4px; vertical-align: -5px; border-radius: 50%; background-position: center; background-size: cover; }
 
 .sheet {
     width: 100%;

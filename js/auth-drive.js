@@ -34,7 +34,7 @@ const DRIVE_MIME = "application/json";
   function updateProfileUI() {
     const profile = readProfile(); const avatar = document.getElementById("profile-avatar");
     if (!avatar) return;
-    avatar.textContent = profile.picture ? "" : (profile.initial || profile.name?.[0] || "?");
+    avatar.textContent = profile.initial || profile.name?.[0] || "?";
     avatar.style.backgroundImage = profile.picture ? `url(${profile.picture})` : "";
     document.getElementById("profile-name").textContent = profile.name || "Invitado";
     document.getElementById("profile-email").textContent = profile.email || "Acceso como invitado";
