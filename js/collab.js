@@ -33,6 +33,8 @@ const SUPABASE_READY = Boolean(window.supabase && SUPABASE_URL && SUPABASE_ANON_
   let saveTimer = null;
   let typingTimer = null;
   let participants = [];
+  let initialTemplate = null;
+  try { initialTemplate = JSON.parse(sessionStorage.getItem("collabdocs:template") || "null"); } catch { initialTemplate = null; }
   const remoteCursors = new Map();
   let cursorFrame = 0;
 
@@ -61,7 +63,7 @@ const SUPABASE_READY = Boolean(window.supabase && SUPABASE_URL && SUPABASE_ANON_
   function showConfigError() { setStatus("Configura SUPABASE_URL y SUPABASE_ANON_KEY en js/collab.js.", "error"); }
 
   async function getDocument(pin) {
-    const { data, error } = await supabaseClient.from("documents").select("pin,content").eq("pin", pin).maybeSingle();
+    const { data, error } = await supabaseClient.from("documents").select("pin,content,page_size,orientation").eq("pin", pin).maybeSingle();
     if (error) throw error;
     return data;
   }
@@ -74,7 +76,7 @@ const SUPABASE_READY = Boolean(window.supabase && SUPABASE_URL && SUPABASE_ANON_
     try {
       let pin = requested || randomPin();
       for (let attempt = 0; attempt < 8; attempt += 1) {
-        const { error } = await supabaseClient.from("documents").insert({ pin, content: editor.innerHTML });
+        const { error } = await supabaseClient.from("documents").insert({ pin, content: editor.innerHTML, page_size: initialTemplate?.size || "a4", orientation: initialTemplate?.orientation || "portrait" });
         if (!error) return joinRoom(pin, true);
         if (error.code !== "23505") throw error;
         pin = randomPin();
@@ -93,6 +95,7 @@ const SUPABASE_READY = Boolean(window.supabase && SUPABASE_URL && SUPABASE_ANON_
       if (!documentRow) throw new Error("No existe una sala con ese PIN.");
       roomPin = pin;
       editor.innerHTML = documentRow.content || "";
+      applyPageSize(documentRow.page_size || "a4", documentRow.orientation || "portrait");
       pinDisplay.textContent = pin;
       pinInput.value = pin;
       presencePin.textContent = pin;
@@ -100,6 +103,7 @@ const SUPABASE_READY = Boolean(window.supabase && SUPABASE_URL && SUPABASE_ANON_
       linkDisplay.value = url.toString();
       qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url.toString())}`;
       await subscribeRoom();
+      sessionStorage.removeItem("collabdocs:template");
       dialog.classList.add("collab-connected");
       presenceBar.hidden = false;
       overlay.hidden = true;
@@ -157,6 +161,7 @@ const SUPABASE_READY = Boolean(window.supabase && SUPABASE_URL && SUPABASE_ANON_
   }
 
   function escapeHtml(value) { return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char])); }
+  function applyPageSize(size, orientation) { editor.classList.remove("page-letter", "page-legal", "page-a4", "page-a5"); editor.classList.add(`page-${size}`); editor.dataset.pageSize = size; editor.dataset.orientation = orientation; editor.classList.toggle("page-landscape", orientation === "landscape"); }
   function insideEditor(node) { return Boolean(node && (node === editor || editor.contains(node))); }
   function offsetAt(container, offset) { const range = document.createRange(); range.selectNodeContents(editor); range.setEnd(container, offset); return range.toString().length; }
   function boundaryAt(targetOffset) {
@@ -202,6 +207,12 @@ const SUPABASE_READY = Boolean(window.supabase && SUPABASE_URL && SUPABASE_ANON_
     window.clearTimeout(saveTimer);
     saveTimer = window.setTimeout(async () => { await supabaseClient.from("documents").update({ content: editor.innerHTML, updated_at: new Date().toISOString() }).eq("pin", roomPin); }, 500);
   }
+  window.addEventListener("page-size-changed", async (event) => {
+    if (!roomPin || !supabaseClient) return;
+    editor.dataset.pageSize = event.detail.size;
+    editor.dataset.orientation = event.detail.orientation;
+    await supabaseClient.from("documents").update({ page_size: event.detail.size, orientation: event.detail.orientation }).eq("pin", roomPin);
+  });
   function broadcastContent() { if (channel) channel.send({ type: "broadcast", event: "doc-update", payload: { sender: clientId, content: editor.innerHTML } }); }
   function updateTyping(value) { if (channel) channel.track({ id: clientId, name: profile.name, initial: profile.initial, color: profile.color, picture: profile.picture || "", typing: value }); }
 
@@ -221,5 +232,5 @@ const SUPABASE_READY = Boolean(window.supabase && SUPABASE_URL && SUPABASE_ANON_
 
   const params = new URLSearchParams(location.search);
   if (params.get("pin")) joinRoom(params.get("pin"));
-  else if (params.get("start") === "create") createRoom();
+  else if (params.get("start") === "create") { if (initialTemplate) { editor.innerHTML = initialTemplate.html || "<p><br></p>"; applyPageSize(initialTemplate.size || "a4", initialTemplate.orientation || "portrait"); } createRoom(); }
 })();

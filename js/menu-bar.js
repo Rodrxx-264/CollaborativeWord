@@ -58,6 +58,7 @@
     editor.dataset.pageSize = button.dataset.pageSize;
     editor.classList.remove("page-letter", "page-legal", "page-a4", "page-a5", "page-executive", "page-tabloid");
     editor.classList.add(`page-${button.dataset.pageSize}`);
+    window.dispatchEvent(new CustomEvent("page-size-changed", { detail: { size: button.dataset.pageSize, orientation: editor.dataset.orientation || "portrait" } }));
     closeMenus();
   }));
 })();

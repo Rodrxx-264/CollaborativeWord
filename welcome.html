@@ -24,14 +24,19 @@
         <p class="welcome-error" id="welcome-error" role="alert"></p>
         <div class="welcome-actions">
           <button type="button" class="google-button" id="google-sign-in">Continuar con Google</button>
-          <button type="submit" class="welcome-primary" data-intent="create">Crear nuevo documento</button>
+          <button type="button" class="welcome-primary" id="create-from-blank">Crear nuevo documento</button>
           <button type="submit" class="welcome-secondary" data-intent="join">Unirse con PIN</button>
         </div>
       </form>
+      <div class="template-gallery" id="template-gallery">
+        <div class="gallery-heading"><h2>Empieza con una plantilla</h2><span>7 opciones</span></div>
+        <div class="template-grid" id="template-grid"></div>
+      </div>
     </section>
     <a class="github-credit" href="https://github.com/Rodrxx-264" target="_blank" rel="noreferrer">Proyecto de Rodrx · GitHub</a>
   </main>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="js/templates.js"></script>
   <script type="module" src="js/auth-drive.js"></script>
   <script>
     (() => {
@@ -46,7 +51,7 @@
       form.addEventListener('submit', (event) => {
         event.preventDefault();
         const userName = name.value.trim();
-        const intent = event.submitter?.dataset.intent || 'create';
+        const intent = event.submitter?.dataset.intent || 'join';
         if (!userName) { error.textContent = 'Escribe tu nombre para continuar.'; name.focus(); return; }
         if (intent === 'join' && !/^[A-Z0-9]{10}$/.test(pin.value)) { error.textContent = 'Escribe un PIN válido de 10 caracteres.'; pin.focus(); return; }
         sessionStorage.setItem('collabdocs:user-name', userName);
@@ -57,6 +62,31 @@
         window.location.href = `index.html?${params.toString()}`;
       });
       name.focus();
+
+      const grid = document.getElementById('template-grid');
+      const sizeModal = document.createElement('div');
+      sizeModal.className = 'size-modal';
+      sizeModal.innerHTML = `<div class="size-card"><button class="size-close" type="button">×</button><h2>Tamaño de hoja</h2><p>Elige el formato para tu documento en blanco.</p><div class="size-options">${Object.entries(window.COLLAB_PAGE_SIZES).map(([id, size]) => `<button type="button" data-size="${id}"><strong>${size.label}</strong><small>${size.dimensions}</small></button>`).join('')}</div><div class="orientation"><label><input type="radio" name="orientation" value="portrait" checked> Vertical</label><label><input type="radio" name="orientation" value="landscape"> Horizontal</label></div></div>`;
+      document.body.appendChild(sizeModal);
+      Object.entries(window.COLLAB_TEMPLATES).forEach(([id, template], index) => {
+        const card = document.createElement('button'); card.type = 'button'; card.className = `template-card${index === 0 ? ' is-featured' : ''}`; card.dataset.template = id;
+        card.innerHTML = `<span class="template-preview template-${id}">${template.html}</span><strong>${template.title}</strong><small>${template.description}</small>`;
+        grid.appendChild(card);
+      });
+      function begin(templateId, sizeId = 'a4', orientation = 'portrait') {
+        const userName = name.value.trim();
+        if (!userName) { error.textContent = 'Escribe tu nombre para continuar.'; name.focus(); return; }
+        sessionStorage.setItem('collabdocs:user-name', userName);
+        const previous = (() => { try { return JSON.parse(localStorage.getItem('collabdocs:profile') || '{}'); } catch { return {}; } })();
+        localStorage.setItem('collabdocs:profile', JSON.stringify({ ...previous, name: userName, color: color.value, initial: userName[0].toUpperCase() }));
+        sessionStorage.setItem('collabdocs:template', JSON.stringify({ id: templateId, html: window.COLLAB_TEMPLATES[templateId].html, size: sizeId, orientation }));
+        window.location.href = `index.html?start=create&template=${templateId}`;
+      }
+      grid.addEventListener('click', (event) => { const card = event.target.closest('[data-template]'); if (!card) return; if (card.dataset.template === 'blank') { sizeModal.classList.add('is-open'); } else begin(card.dataset.template); });
+      document.getElementById('create-from-blank').addEventListener('click', () => sizeModal.classList.add('is-open'));
+      sizeModal.querySelector('.size-close').addEventListener('click', () => sizeModal.classList.remove('is-open'));
+      sizeModal.addEventListener('click', (event) => { if (event.target === sizeModal) sizeModal.classList.remove('is-open'); });
+      sizeModal.querySelectorAll('[data-size]').forEach((button) => button.addEventListener('click', () => { begin('blank', button.dataset.size, sizeModal.querySelector('input[name="orientation"]:checked').value); }));
     })();
   </script>
 </body>

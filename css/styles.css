@@ -724,10 +724,14 @@ body {
     box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.20);
 }
 
-.sheet.page-letter { max-width: 816px; }
-.sheet.page-legal { max-width: 816px; min-height: 1056px; }
-.sheet.page-a4 { max-width: 794px; }
-.sheet.page-a5 { max-width: 559px; }
+.sheet.page-letter { max-width: 816px; min-height: 1056px; }
+.sheet.page-legal { max-width: 816px; min-height: 1344px; }
+.sheet.page-a4 { max-width: 794px; min-height: 1123px; }
+.sheet.page-a5 { max-width: 559px; min-height: 794px; }
+.sheet.page-landscape.page-letter { max-width: 1056px; min-height: 816px; }
+.sheet.page-landscape.page-legal { max-width: 1344px; min-height: 816px; }
+.sheet.page-landscape.page-a4 { max-width: 1123px; min-height: 794px; }
+.sheet.page-landscape.page-a5 { max-width: 794px; min-height: 559px; }
 .sheet.page-executive { max-width: 696px; }
 .sheet.page-tabloid { max-width: 1056px; }
 
