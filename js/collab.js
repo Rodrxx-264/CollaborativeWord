@@ -1,8 +1,8 @@
-/* Configuración para Vercel: define estas variables antes de cargar este archivo,
-   o reemplaza los valores de ejemplo durante el desarrollo local. */
-const SUPABASE_URL = window.SUPABASE_URL || "https://TU-PROYECTO.supabase.co";
-const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "TU_SUPABASE_ANON_KEY";
-const SUPABASE_READY = Boolean(window.supabase && !SUPABASE_URL.includes("TU-PROYECTO") && !SUPABASE_ANON_KEY.includes("TU_SUPABASE"));
+/* La configuración se obtiene de /api/config; no se guardan claves en el repositorio. */
+const runtimeConfig = await fetch("/api/config").then((response) => response.ok ? response.json() : {}).catch(() => ({}));
+const SUPABASE_URL = runtimeConfig.supabaseUrl || "";
+const SUPABASE_ANON_KEY = runtimeConfig.supabaseAnonKey || "";
+const SUPABASE_READY = Boolean(window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY);
 
 (() => {
   const editor = document.getElementById("editor");

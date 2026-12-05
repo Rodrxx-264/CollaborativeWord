@@ -17,6 +17,14 @@ const MIME_TYPES = {
 
 const server = http.createServer((request, response) => {
   const pathname = decodeURIComponent(new URL(request.url, `http://${request.headers.host}`).pathname);
+  if (pathname === "/api/config") {
+    response.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+    response.end(JSON.stringify({
+      supabaseUrl: process.env.SUPABASE_URL || "",
+      supabaseAnonKey: process.env.SUPABASE_ANON_KEY || "",
+    }));
+    return;
+  }
   const requestedPath = pathname === "/" ? "/index.html" : pathname;
   const filePath = path.resolve(ROOT, `.${requestedPath}`);
   if (!filePath.startsWith(`${ROOT}${path.sep}`) && filePath !== ROOT) {
