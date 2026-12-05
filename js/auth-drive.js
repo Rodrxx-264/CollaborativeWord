@@ -24,7 +24,7 @@ const DRIVE_MIME = "application/json";
       sessionStorage.setItem("collabdocs:google-token", accessToken);
       const user = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: `Bearer ${accessToken}` } }).then((r) => r.json());
       saveProfile({ ...readProfile(), name: user.name || user.email || "Usuario", email: user.email || "", picture: user.picture || "", initial: (user.name || user.email || "?")[0].toUpperCase() });
-      if (isWelcome) window.location.href = "index.html?start=create";
+      if (isWelcome) window.location.href = "index.html?start=personal";
       else updateProfileUI();
     }});
     tokenClient.requestAccessToken({ prompt: accessToken ? "" : "consent" });

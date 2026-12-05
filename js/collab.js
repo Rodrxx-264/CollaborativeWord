@@ -38,7 +38,6 @@ const SUPABASE_READY = Boolean(window.supabase && SUPABASE_URL && SUPABASE_ANON_
   const remoteCursors = new Map();
   let cursorFrame = 0;
 
-  if (!profile.name) { window.location.replace("welcome.html"); return; }
   if (SUPABASE_READY) supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   function readProfile() {
@@ -61,6 +60,15 @@ const SUPABASE_READY = Boolean(window.supabase && SUPABASE_URL && SUPABASE_ANON_
   function validPin(pin) { return /^[A-Z0-9]{10}$/.test(pin); }
   function randomPin() { const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"; return Array.from({ length: 10 }, () => chars[Math.floor(Math.random() * chars.length)]).join(""); }
   function showConfigError() { setStatus("Configura SUPABASE_URL y SUPABASE_ANON_KEY en js/collab.js.", "error"); }
+  function ensureName() {
+    if (profile.name) return true;
+    const name = window.prompt("Escribe tu nombre para comenzar a colaborar:");
+    if (!name?.trim()) return false;
+    profile = { ...profile, name: name.trim().slice(0, 40), initial: name.trim()[0].toUpperCase() };
+    sessionStorage.setItem("collabdocs:user-name", profile.name);
+    localStorage.setItem(profileKey, JSON.stringify(profile));
+    return true;
+  }
 
   async function getDocument(pin) {
     const { data, error } = await supabaseClient.from("documents").select("pin,content,page_size,orientation").eq("pin", pin).maybeSingle();
@@ -69,6 +77,7 @@ const SUPABASE_READY = Boolean(window.supabase && SUPABASE_URL && SUPABASE_ANON_
   }
 
   async function createRoom() {
+    if (!ensureName()) return;
     if (!supabaseClient) return showConfigError();
     const requested = pinInput.value.trim().toUpperCase();
     if (requested && !validPin(requested)) return setStatus("El PIN debe tener 10 caracteres alfanuméricos.", "error");
@@ -86,6 +95,7 @@ const SUPABASE_READY = Boolean(window.supabase && SUPABASE_URL && SUPABASE_ANON_
   }
 
   async function joinRoom(pin = pinInput.value) {
+    if (!ensureName()) return;
     if (!supabaseClient) return showConfigError();
     pin = String(pin).replace(/[^a-z0-9]/gi, "").toUpperCase();
     if (!validPin(pin)) return setStatus("Ingresa un PIN de 10 caracteres alfanuméricos.", "error");
