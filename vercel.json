@@ -1,7 +1,4 @@
 {
-  "version": 2,
-  "rewrites": [
-    { "source": "/", "destination": "/welcome.html" },
-    { "source": "/api/config", "destination": "/api/config.js" }
-  ]
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "."
 }
