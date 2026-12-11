@@ -1,4 +1,3 @@
-/* Google Identity Services + Drive. El client ID es público; nunca uses aquí un client secret. */
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 const DRIVE_MIME = "application/json";
 
