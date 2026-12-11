@@ -49,15 +49,3 @@ La intención es seguir aprendiendo, experimentar con nuevas ideas y mejorar pro
 **En desarrollo.**
 
 CollaborativeWord todavía no es una versión definitiva. Algunas funcionalidades pueden estar incompletas y pueden presentarse errores durante su uso.
-
-## Pruébalo
-
-Si te interesa conocer el proyecto, puedes acceder directamente desde tu navegador:
-
-🌐 **[Abrir CollaborativeWord](https://collaborativeword.vercel.app/welcome.html)**
-
-También puedes encontrar el código fuente en GitHub:
-
-💻 **[Rodrxx-264/CollaborativeWord](https://github.com/Rodrxx-264/CollaborativeWord)**
-
-¡Gracias por echarle un vistazo!
